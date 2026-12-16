@@ -18,10 +18,12 @@ export default antfu({
     },
     rules: {
         'antfu/no-top-level-await': 'off',
+        'antfu/reasonable-newline': 'off',
         'style/no-tabs': 'off',
         'style/no-mixed-spaces-and-tabs': ['error', 'smart-tabs'],
         'sort-imports': 'off',
     },
 }, {
-    ignores: ['.vscode', 'dist', 'node_modules'],
+    // Skill examples include partial expressions, not standalone programs.
+    ignores: ['.vscode', 'dist', 'node_modules', 'skills/**/*.md/**'],
 })

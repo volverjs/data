@@ -2,7 +2,7 @@
     "name": "@volverjs/data",
     "type": "module",
     "version": "0.0.0",
-    "packageManager": "pnpm@11.7.0",
+    "packageManager": "pnpm@12.27.0",
     "description": "Repository pattern implementation with a tiny HttpClient based on Fetch API.",
     "author": "8 Wave S.r.l.",
     "license": "MIT",
@@ -89,14 +89,14 @@
         "src"
     ],
     "engines": {
-        "node": ">= 16.x"
+        "node": ">=22"
     },
     "scripts": {
         "lint": "eslint",
         "lint:fix": "eslint --fix",
         "type-check": "tsc --noEmit",
         "dev": "vite build --watch",
-        "build": "vite build && vue-tsc --declaration --emitDeclarationOnly -p tsconfig.build.json && copy src/**/*.d.ts dist",
+        "build": "vite build && vue-tsc --declaration --emitDeclarationOnly -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('src/types.d.ts', 'dist/types.d.ts')\"",
         "test": "pnpm run test-vitest",
         "test-vitest": "vitest run",
         "test-vitest-watch": "vitest watch",
@@ -104,31 +104,29 @@
     },
     "dependencies": {
         "abort-controller": "^3.0.0",
-        "ky": "^2.0.2",
+        "ky": "^2.3.0",
         "node-fetch": "^3.3.2",
-        "qs": "^6.15.2",
-        "web-streams-polyfill": "^4.3.0"
+        "qs": "^6.17.2",
+        "web-streams-polyfill": "^4.5.1"
     },
     "optionalDependencies": {
-        "vue": "^3.5.38"
+        "vue": "^3.5.47"
     },
     "devDependencies": {
-        "@antfu/eslint-config": "^9.0.0",
+        "@antfu/eslint-config": "^10.0.0",
         "@nabla/vite-plugin-eslint": "^3.0.1",
-        "@types/node": "^26.0.0",
+        "@types/node": "^26.6.12",
         "@types/qs": "^6.15.1",
-        "@vitejs/plugin-vue": "^6.0.7",
-        "@vue/test-utils": "^2.4.11",
-        "copy": "^0.3.2",
-        "eslint": "^10.5.0",
-        "globals": "^17.6.0",
-        "happy-dom": "^20.10.3",
+        "@vitejs/plugin-vue": "^6.1.1",
+        "@vue/test-utils": "^2.6.0",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.0",
+        "happy-dom": "^21.0.4",
         "typescript": "^6.0.3",
-        "vite": "^8.0.16",
-        "vite-plugin-externalize-deps": "^0.10.0",
-        "vitest": "^4.1.9",
+        "vite": "^8.4.4",
+        "vitest": "^5.1.2",
         "vitest-fetch-mock": "^0.4.5",
-        "vue": "^3.5.38",
-        "vue-tsc": "^3.3.5"
+        "vue": "^3.5.47",
+        "vue-tsc": "^3.4.1"
     }
 }
