@@ -98,21 +98,38 @@ describe('httpClient', () => {
             'https://myapi.com/v1/alpha?codes=col,pe,at',
         )
     })
-    it('should abort a GET request', async () => {
-        fetchMock.mockResponseOnce(JSON.stringify([{ id: '12345' }]))
+    it('passes the ky 2 hook state and exposes parsed HTTP error data', async () => {
+        fetchMock.mockResponseOnce(JSON.stringify({ title: 'Forbidden' }), {
+            status: 403,
+            headers: { 'Content-Type': 'application/problem+json' },
+        })
+        const afterResponse = vi.fn()
         const client = new HttpClient({
             prefix: 'https://myapi.com/v1',
+            hooks: {
+                beforeRequest: [({ request }) => request.headers.set('X-Trace', 'abc')],
+                afterResponse: [({ request, response }) => {
+                    afterResponse(request.url, request.headers.get('X-Trace'), response.status)
+                }],
+            },
         })
-        const { responsePromise, abort, signal } = client.request(
-            'get',
-            'alpha',
-        )
-        try {
-            await responsePromise
-        }
-        catch (error) {
-            signal.aborted && expect((error as { message: string }).message).toBe('Aborted')
-        }
+
+        await expect(client.get('users')).rejects.toMatchObject({
+            name: 'HTTPError',
+            data: { title: 'Forbidden' },
+        })
+        expect(afterResponse).toHaveBeenCalledWith('https://myapi.com/v1/users', 'abc', 403)
+    })
+    it('can abort a request even when the caller provides a signal', async () => {
+        const client = new HttpClient({ prefix: 'https://myapi.com/v1' })
+        const external = new AbortController()
+        const { responsePromise, abort, signal } = client.request('get', 'alpha', {
+            signal: external.signal,
+        })
         abort('Aborted')
+        await expect(responsePromise).rejects.toBeDefined()
+        expect(signal.aborted).toBe(true)
+        expect(signal.reason).toBe('Aborted')
+        expect(external.signal.aborted).toBe(false)
     })
 })

@@ -1,4 +1,4 @@
-import type { ParamMap } from './types'
+import type { ParamMap } from './types.js'
 
 export interface Repository<TRequest, TResponse = TRequest> {
     read: (

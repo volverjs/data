@@ -166,7 +166,7 @@ The scope map is **not** reactive — a client used before `removeHttpClient` is
 | Field | Type | Notes |
 | --- | --- | --- |
 | `isLoading` / `isError` / `isSuccess` | `ComputedRef<boolean>` | Mutually exclusive status flags. |
-| `error` | readonly `Ref<HTTPError \| undefined>` | Populated on failure. |
+| `error` | readonly `Ref<unknown>` | Check `error.value instanceof HTTPError` before reading `response` or `data`. |
 | `response` | `Ref<Response \| undefined>` | Raw response. |
 | `data` | `Ref<T \| undefined>` | Parsed `.json()` body. |
 | `execute(url?, options?)` | function | Returns `{ responsePromise, abort, signal }`. |

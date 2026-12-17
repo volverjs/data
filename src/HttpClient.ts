@@ -1,16 +1,8 @@
 import type { Hooks, Input, KyInstance, KyResponse, Options, ResponsePromise, RetryOptions } from 'ky'
-import type { ParamMap } from './types'
-import type { UrlBuilderInstance, UrlBuilderOptions } from './UrlBuilder'
-import ky, {
-
-    HTTPError,
-
-    TimeoutError,
-} from 'ky'
-import {
-    UrlBuilder,
-
-} from './UrlBuilder'
+import type { ParamMap } from './types.js'
+import type { UrlBuilderInstance, UrlBuilderOptions } from './UrlBuilder.js'
+import ky, { HTTPError, TimeoutError } from 'ky'
+import { UrlBuilder } from './UrlBuilder.js'
 
 type HttpMethod = NonNullable<Options['method']>
 type KyHeadersInit = NonNullable<RequestInit['headers']> | Record<string, string | undefined>
@@ -65,7 +57,7 @@ export interface HttpClientInstance {
     request: (
         method: HttpClientMethod,
         url: HttpClientInputTemplate,
-        options?: HttpClientOptions,
+        options?: HttpClientRequestOptions,
     ) => {
         responsePromise: HttpClientResponsePromise
         abort: (reason?: string) => void
@@ -164,9 +156,11 @@ export class HttpClient implements HttpClientInstance {
         url: HttpClientInputTemplate,
         options: HttpClientRequestOptions = {},
     ) => {
-        const { abortController, ...otherOptions } = options
-        const { controller, signal }
-            = HttpClient.createAbortController(abortController)
+        const { abortController, signal: externalSignal, ...otherOptions } = options
+        const { controller } = HttpClient.createAbortController(abortController)
+        const signal = externalSignal
+            ? AbortSignal.any([controller.signal, externalSignal])
+            : controller.signal
         const verb = method.toLowerCase() as
             'get' | 'post' | 'put' | 'delete' | 'patch' | 'head'
         return {

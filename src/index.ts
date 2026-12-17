@@ -1,5 +1,5 @@
-export { Hash } from './Hash'
-export { HttpClient, HTTPError, TimeoutError } from './HttpClient'
+export { Hash } from './Hash.js'
+export { HttpClient, HTTPError, TimeoutError } from './HttpClient.js'
 export type {
     HttpClientHeaders,
     HttpClientHooks,
@@ -13,10 +13,10 @@ export type {
     HttpClientResponsePromise,
     HttpClientRetryOptions,
     HttpClientUrlTemplate,
-} from './HttpClient'
-export type { Repository } from './Repository'
+} from './HttpClient.js'
+export type { Repository } from './Repository.js'
 
-export { RepositoryHttp } from './RepositoryHttp'
-export type { RepositoryHttpOptions } from './RepositoryHttp'
-export { UrlBuilder } from './UrlBuilder'
-export type { UrlBuilderInstance, UrlBuilderOptions } from './UrlBuilder'
+export { RepositoryHttp } from './RepositoryHttp.js'
+export type { RepositoryHttpOptions } from './RepositoryHttp.js'
+export { UrlBuilder } from './UrlBuilder.js'
+export type { UrlBuilderInstance, UrlBuilderOptions } from './UrlBuilder.js'
