@@ -1,16 +1,10 @@
 import type { App, Ref } from 'vue'
-import type { HttpClientInputTemplate, HttpClientInstanceOptions, HttpClientMethod, HttpClientRequestOptions, HttpClientResponse, HttpClientUrlTemplate, HTTPError } from '../HttpClient'
-import type { RepositoryHttpOptions, RepositoryHttpReadOptions } from '../RepositoryHttp'
-import type { ParamMap } from '../types'
-import { computed, readonly, ref, unref } from 'vue'
-import {
-    HttpClient,
-
-} from '../HttpClient'
-import {
-    RepositoryHttp,
-
-} from '../RepositoryHttp'
+import type { HttpClientInputTemplate, HttpClientInstanceOptions, HttpClientMethod, HttpClientRequestOptions, HttpClientResponse, HttpClientUrlTemplate } from '../HttpClient.js'
+import type { RepositoryHttpOptions, RepositoryHttpReadOptions } from '../RepositoryHttp.js'
+import type { ParamMap } from '../types.js'
+import { computed, ref, shallowReadonly, shallowRef, unref } from 'vue'
+import { HttpClient } from '../HttpClient.js'
+import { RepositoryHttp } from '../RepositoryHttp.js'
 
 export enum HttpRequestStatus {
     loading = 'loading',
@@ -254,7 +248,7 @@ export function useHttpClient(scope = GLOBAL_SCOPE) {
         const { status, isLoading, isError, isSuccess }
             = defineHttpRequestStatus()
         const immediate = unref(options).immediate ?? true
-        const error = ref<HTTPError>()
+        const error = shallowRef<unknown>()
         const data = ref<TRequest>()
         const response = ref<HttpClientResponse>()
         const execute = (
@@ -280,7 +274,7 @@ export function useHttpClient(scope = GLOBAL_SCOPE) {
                 })
                 .catch((e: unknown) => {
                     if (!signal.aborted) {
-                        error.value = e as HTTPError
+                        error.value = e
                         status.value = HttpRequestStatus.error
                         return
                     }
@@ -293,7 +287,7 @@ export function useHttpClient(scope = GLOBAL_SCOPE) {
             isLoading,
             isSuccess,
             isError,
-            error: readonly(error),
+            error: shallowReadonly(error),
             data,
             response,
             ...(immediate ? execute() : {}),
@@ -343,13 +337,13 @@ export function useHttpClient(scope = GLOBAL_SCOPE) {
  * 		<button @click="execute">Execute</button>
  * 		<div v-if="isLoading">Loading...</div>
  * 		<div v-if="isError">{{ error }}</div>
- * 		<div v-if="data?.[0]">{{ data?.[0].name }}</div>
+ * 		<div v-if="item">{{ item.name }}</div>
  * 	</div>
  * </template>
  *
  * <script lang="ts" setup>
  * import { ref, computed } from 'vue'
- * import { useRepositoryHttp, type HTTPError } from '@volverjs/data/vue'
+ * import { useRepositoryHttp } from '@volverjs/data/vue'
  *
  * type User = {
  * 	id: number,
@@ -358,18 +352,19 @@ export function useHttpClient(scope = GLOBAL_SCOPE) {
  *
  * const { repository } = useRepositoryHttp<User>('users/:id')
  * const isLoading = ref(false)
+ * const error = ref<unknown>()
  * const isError = computed(() => error.value !== undefined)
- * const error = ref<HTTPError>()
  * const item = ref<User>()
  *
  * const execute = async () => {
  * 	isLoading.value = true
+ * 	error.value = undefined
  * 	try {
- * 		const { request } = repository.read({ id: 1 })
- * 		const response = await request
+ * 		const { responsePromise } = repository.read({ id: 1 })
+ * 		const response = await responsePromise
  * 		item.value = response.item
  * 	} catch (e) {
- * 		error.value = e.message
+ * 		error.value = e
  * 	} finally {
  * 		isLoading.value = false
  * 	}
@@ -438,7 +433,7 @@ export function useRepositoryHttp<TRequest = unknown, TResponse = TRequest>(temp
     ) => {
         const { status, isLoading, isError, isSuccess }
             = defineHttpRequestStatus()
-        const error = ref<HTTPError>()
+        const error = shallowRef<unknown>()
         const data = ref<TResponse[]>()
         const item = ref<TResponse>()
         const metadata = ref<ParamMap>()
@@ -466,7 +461,7 @@ export function useRepositoryHttp<TRequest = unknown, TResponse = TRequest>(temp
                         : HttpRequestStatus.success
                 })
                 .catch((e: unknown) => {
-                    error.value = e as HTTPError
+                    error.value = e
                     status.value = HttpRequestStatus.error
                 })
             return { abort, responsePromise }
@@ -477,7 +472,7 @@ export function useRepositoryHttp<TRequest = unknown, TResponse = TRequest>(temp
             isLoading,
             isSuccess,
             isError,
-            error: readonly(error),
+            error: shallowReadonly(error),
             ...(withData ? { data, item, metadata } : {}),
             ...(immediate ? execute(...([] as unknown as Partial<TArgs>)) : {}),
         }

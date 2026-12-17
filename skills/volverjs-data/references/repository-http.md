@@ -110,8 +110,9 @@ const { ok } = await repo.remove({ id: 1 }).responsePromise
 
 `remove` resolves to `{ ok }` (plus `aborted`/`abortReason` if cancelled).
 
-Note on errors: an `HTTPError` (non-2xx) **rejects** `responsePromise` — catch it. An
-**abort** does not reject; it resolves with `{ ok: false, aborted: true, abortReason }`.
+HTTP errors, timeouts, invalid JSON and hook or adapter failures **reject** `responsePromise`,
+including for callers sharing a read. Only a cancelled request resolves with
+`{ ok: false, aborted: true, abortReason }`.
 
 ## Read de-duplication and keys
 

@@ -163,8 +163,8 @@ try {
 }
 catch (e) {
   if (e instanceof HTTPError) {
-    // e.response is the Response; e.response.status, etc.
     const status = e.response.status
+    const body = e.data
   }
   else if (e instanceof TimeoutError) {
     // request exceeded the timeout
@@ -172,7 +172,7 @@ catch (e) {
 }
 ```
 
-Set `throwHttpErrors: false` to handle status codes manually via `res.ok` / `res.status`.
+Use `e.data` for the parsed HTTP error body, which may be `undefined`. Do not read the body again from `e.response`. Set `throwHttpErrors: false` to handle status codes manually via `res.ok` / `res.status`.
 
 ## Hooks, retry, timeout, progress
 
@@ -184,8 +184,8 @@ const client = new HttpClient({
   retry: { limit: 2, methods: ['get'] },
   timeout: 5000,
   hooks: {
-    beforeRequest: [req => req.headers.set('X-Trace', 'abc')],
-    afterResponse: [(_req, _opts, res) => res],
+    beforeRequest: [({ request }) => request.headers.set('X-Trace', 'abc')],
+    afterResponse: [({ response }) => response],
   },
   onDownloadProgress: (progress, _chunk) => {
     console.log(`${Math.round(progress.percent * 100)}%`)

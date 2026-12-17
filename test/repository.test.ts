@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
-import { HttpClient, RepositoryHttp } from '../src'
+import { HttpClient, RepositoryHttp, TimeoutError } from '../src'
 
 const fetchMock = createFetchMock(vi)
 
@@ -28,6 +28,40 @@ describe('repositoryHttp', () => {
         expect(request.url).toEqual(
             'https://myapi.com/v1/alpha?codes=col,pe,at',
         )
+    })
+    it('rejects every shared read on invalid JSON and allows another request', async () => {
+        fetchMock.mockResponseOnce('not JSON')
+        const repository = new RepositoryHttp(new HttpClient(), 'https://myapi.com/users')
+        const first = repository.read()
+        const second = repository.read()
+        const results = await Promise.allSettled([first.responsePromise, second.responsePromise])
+        expect(results).toEqual([
+            { status: 'rejected', reason: expect.any(SyntaxError) },
+            { status: 'rejected', reason: expect.any(SyntaxError) },
+        ])
+        expect(fetchMock).toHaveBeenCalledTimes(1)
+
+        fetchMock.mockResponseOnce('[]')
+        await expect(repository.read().responsePromise).resolves.toMatchObject({ ok: true, data: [] })
+        expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
+    it('rejects a timeout instead of reporting a cancellation', async () => {
+        const client = new HttpClient({
+            timeout: 10,
+            retry: 0,
+            fetch: () => new Promise<Response>(() => {}),
+        })
+        const repository = new RepositoryHttp(client, 'https://myapi.com/users')
+        const { responsePromise } = repository.read({}, { key: false })
+        await expect(responsePromise).rejects.toBeInstanceOf(TimeoutError)
+    })
+    it('keeps the cancellation result for an external signal', async () => {
+        const controller = new AbortController()
+        controller.abort('navigation')
+        const repository = new RepositoryHttp(new HttpClient(), 'https://myapi.com/users')
+        const { responsePromise, signal } = repository.read({}, { key: false, signal: controller.signal })
+        await expect(responsePromise).resolves.toMatchObject({ ok: false, aborted: true, abortReason: 'navigation' })
+        expect(signal.aborted).toBe(true)
     })
     it('should stop a read request', async () => {
         const client = new HttpClient({

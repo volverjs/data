@@ -1,10 +1,7 @@
-import type { HttpClientInstance, HttpClientOptions, HttpClientRequestOptions, HttpClientUrlTemplate, HttpClientMethod as HttpMethod } from './HttpClient'
-import type { Repository } from './Repository'
-import type { ParamMap } from './types'
-import { Hash } from './Hash'
-import {
-    HTTPError,
-} from './HttpClient'
+import type { HttpClientInstance, HttpClientOptions, HttpClientRequestOptions, HttpClientUrlTemplate, HttpClientMethod as HttpMethod } from './HttpClient.js'
+import type { Repository } from './Repository.js'
+import type { ParamMap } from './types.js'
+import { Hash } from './Hash.js'
 
 type RepositoryHttpReadPendingRequest<TResponse> = {
     responsePromise: Promise<{
@@ -246,19 +243,18 @@ implements Repository<TRequest, TResponse> {
                 const raw = await httpResponse.json<TResponse>()
                 const data = this._responseAdapter(raw)
                 const metadata = this._metadataAdapter(httpResponse)
-                if (key !== false) {
-                    this._deleteRepositoryHttpReadPendingRequest(key)
-                }
                 return { data, item: data?.[0], metadata, ok: httpResponse.ok }
             }
             catch (error) {
-                if (key !== false) {
-                    this._deleteRepositoryHttpReadPendingRequest(key)
-                }
-                if (!signal.aborted && error instanceof HTTPError) {
+                if (!signal.aborted) {
                     throw error
                 }
                 return { ok: false, aborted: true, abortReason: signal.reason }
+            }
+            finally {
+                if (key !== false) {
+                    this._deleteRepositoryHttpReadPendingRequest(key)
+                }
             }
         })()
         if (key === false) {
@@ -415,15 +411,7 @@ implements Repository<TRequest, TResponse> {
                         abortReason: controller.signal.reason,
                     })
                 })
-                pendingRequest.responsePromise
-                    .then((...args) => {
-                        resolve(...args)
-                    })
-                    .catch((error) => {
-                        if (error instanceof HTTPError) {
-                            reject(error)
-                        }
-                    })
+                pendingRequest.responsePromise.then(resolve, reject)
             }),
             abort: (reason?: string) => controller.abort(reason),
             signal: controller.signal,

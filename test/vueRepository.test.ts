@@ -70,6 +70,21 @@ describe('vue useRepositoryHttp', () => {
         )
     })
 
+    it('reports a failed read hook as an error rather than going idle', async () => {
+        const cause = new Error('Missing credentials')
+        const { read } = useRepositoryHttp('users', {
+            httpClientOptions: {
+                hooks: { beforeRequest: [() => { throw cause }] },
+            },
+        })
+        const { error, isError, isLoading } = read({})
+        await flushPromises()
+        expect(isLoading.value).toBe(false)
+        expect(isError.value).toBe(true)
+        expect(error.value).toBe(cause)
+        expect(fetchMock).not.toHaveBeenCalled()
+    })
+
     it('should read with httpClient V2', async () => {
         fetchMock.mockResponseOnce(JSON.stringify([{ id: '12345' }]))
         const wrapper = mount(componentHttpClientV2, {

@@ -1,5 +1,5 @@
 import type { IStringifyOptions } from 'qs'
-import type { ParamMap } from './types'
+import type { ParamMap } from './types.js'
 import qs from 'qs'
 
 export const PATH_PARAM_REGEX = /\/?:[_A-Z]\w*\??/gi
