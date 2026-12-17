@@ -110,9 +110,12 @@ const { ok } = await repo.remove({ id: 1 }).responsePromise
 
 `remove` resolves to `{ ok }` (plus `aborted`/`abortReason` if cancelled).
 
-HTTP errors, timeouts, invalid JSON and hook or adapter failures **reject** `responsePromise`,
-including for callers sharing a read. Only a cancelled request resolves with
-`{ ok: false, aborted: true, abortReason }`.
+If `requestAdapter` throws, `create()` or `update()` throws synchronously before returning
+`responsePromise`. Wrap the call and the `await` in the same `try` block to catch both kinds of failure.
+
+By default, HTTP errors, timeouts, invalid JSON and failures in hooks, `responseAdapter` or
+`metadataAdapter` **reject** `responsePromise`, including for callers sharing a read.
+Only a cancelled request resolves with `{ ok: false, aborted: true, abortReason }`.
 
 ## Read de-duplication and keys
 
