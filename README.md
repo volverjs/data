@@ -35,6 +35,30 @@ yarn add @volverjs/data
 npm install @volverjs/data --save
 ```
 
+## Migrating from 2.x
+
+Use Node.js 22 or later. The package uses native Fetch APIs. Use ESM imports on Node.js 22.0 to 22.11. The root entry point also supports `require()` on Node.js 22.12 and later.
+
+- Rename `prefixUrl` to `prefix` in `HttpClient`, `createHttpClient`, `extend()`, `clone()` and repository `httpClientOptions`. Keep paths relative to the prefix.
+- Update ky hooks to accept a single object. For example, `afterResponse(request, options, response)` becomes `afterResponse({ request, options, response })`.
+- Read a failed HTTP response's parsed body from `error.data` instead of calling `error.response.json()` again. The body may be unavailable. The `.json()` shortcut now rejects empty bodies, so check for a `204` before parsing.
+- `RepositoryHttp.read()` rejects on failures such as timeouts, invalid JSON and hook errors, even when callers share a request. Only cancellation returns `aborted: true`. Vue exposes the caught value as `unknown`: check `error.value instanceof HTTPError` before accessing HTTP-specific fields.
+
+```typescript
+import { HttpClient } from '@volverjs/data'
+
+const client = new HttpClient({
+    prefix: 'https://api.example.com/v1',
+    hooks: {
+        beforeRequest: [({ request }) => request.headers.set('X-Client', 'web')],
+        afterResponse: [({ response }) => response],
+    },
+})
+const response = await client.get('users')
+```
+
+If you use `@volverjs/query-vue` 2.1.2, keep `@volverjs/data` on 2.x until you upgrade to a `query-vue` release that declares support for 3.x.
+
 ## Usage
 
 This library exports four main classes: `Hash`, `UrlBuilder`, `HttpClient` and `RepositoryHttp`.
@@ -270,7 +294,7 @@ Each method returns an object with the following properties:
 - `isLoading`: a `computed` that indicates if the request is loading;
 - `isError`: a `computed` that indicates if the request has failed;
 - `isSuccess`: a `computed` that indicates if the request has succeeded;
-- `error`: a readonly `ref` that contains the error message;
+- `error`: a readonly `ref` containing the caught value, or `undefined` before a failure;
 - `response`: a `ref` that contains the response;
 - `data`: a `ref` that contains the response data (`.json()` function);
 - `execute()`: a function that executes the request.
@@ -492,7 +516,7 @@ Each method returns an object with the following properties:
 - `isLoading`: a `computed` that indicates if the request is loading;
 - `isSuccess`: a `computed` that indicates if the request has succeeded;
 - `isError`: a `computed` that indicates if the request has failed;
-- `error`: a readonly `ref` that contains the error message;
+- `error`: a readonly `ref` containing the caught value, or `undefined` before a failure;
 - `execute()`: a function that executes the request.
 
 `create()`, `read()`, `update()` also return:

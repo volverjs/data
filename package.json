@@ -26,7 +26,7 @@
         ".": {
             "types": "./dist/index.d.ts",
             "import": "./dist/index.js",
-            "node": "./node/index.js"
+            "node": "./dist/index.js"
         },
         "./src/*": "./src/*",
         "./dist/*": "./dist/*",
@@ -85,7 +85,6 @@
     "files": [
         "*.d.ts",
         "dist",
-        "node",
         "src"
     ],
     "engines": {
@@ -103,11 +102,9 @@
         "credits": "npx @opengovsg/credits-generator"
     },
     "dependencies": {
-        "abort-controller": "^3.0.0",
+        "@types/qs": "^6.15.1",
         "ky": "^2.3.0",
-        "node-fetch": "^3.3.2",
-        "qs": "^6.17.2",
-        "web-streams-polyfill": "^4.5.1"
+        "qs": "^6.17.2"
     },
     "optionalDependencies": {
         "vue": "^3.5.47"
@@ -116,7 +113,6 @@
         "@antfu/eslint-config": "^10.0.0",
         "@nabla/vite-plugin-eslint": "^3.0.1",
         "@types/node": "^26.6.12",
-        "@types/qs": "^6.15.1",
         "@vitejs/plugin-vue": "^6.1.1",
         "@vue/test-utils": "^2.6.0",
         "eslint": "^10.17.0",

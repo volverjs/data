@@ -23,16 +23,7 @@ export default defineConfig({
             fileName: (_format, entryName) => `${entryName}.js`,
         },
         rollupOptions: {
-            external: ['vue', 'ky', 'node-fetch', 'qs'],
-            output: {
-                exports: 'named',
-                globals: {
-                    'vue': 'Vue',
-                    'ky': 'ky',
-                    'qs': 'qs',
-                    'node-fetch': 'fetch',
-                },
-            },
+            external: ['vue', 'ky', 'qs'],
         },
     },
     plugins: [

@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.0.0] - 2026-12-17
+
+### Changed
+
+- **Breaking:** Node.js 22 or later is required. The Node entry point uses native Fetch APIs instead of installing polyfills.
+- **Breaking:** `ky` 2 replaces `prefixUrl` with `prefix`. Hooks such as `afterResponse` now receive a single object. Read HTTP error bodies from `error.data` and check for an empty response before calling `.json()`.
+- **Breaking:** `RepositoryHttp.read()` rejects failed reads instead of treating timeouts, parsing failures and hook errors as cancellations. Vue error refs now expose `unknown`. See the [migration guide](https://github.com/volverjs/data/blob/v3.0.0/README.md#migrating-from-2x).
+
+### Fixed
+
+- The root entry point works with `require()` on Node.js 22.12 and later. TypeScript users can resolve the declarations with NodeNext or Bundler without installing `@types/qs` separately.
+- `HttpClient.request()` respects both an external signal and the returned abort handle.
+
 ## [3.0.0-beta.1] - 2026-06-15
 
 ### Changed
@@ -143,6 +156,7 @@ All notable changes to this project will be documented in this file.
 - `UrlBuilder` a class to build URLs through a template;
 - `RepositoryHttp` an implementation of `Repository` interface to fetch data through `HttpClient`.
 
+[3.0.0]: https://github.com/volverjs/data/compare/v2.0.5...v3.0.0
 [3.0.0-beta.1]: https://github.com/volverjs/data/compare/v2.0.5...v3.0.0-beta.1
 [2.0.5]: https://github.com/volverjs/data/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/volverjs/data/compare/v2.0.3...v2.0.4

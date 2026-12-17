@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import createFetchMock from 'vitest-fetch-mock'
+import { HTTPError } from '../src'
 import { createHttpClient, removeHttpClient, useHttpClient } from '../src/vue'
 
 const fetchMock = createFetchMock(vi)
@@ -112,7 +113,8 @@ describe('vue useHttpClient', () => {
         await flushPromises()
         expect(isLoading.value).toBe(false)
         expect(isError.value).toBe(true)
-        expect(error.value?.response.status).toBe(404)
+        expect(error.value).toBeInstanceOf(HTTPError)
+        expect(error.value).toMatchObject({ response: { status: 404 } })
         expect(fetchMock.mock.calls.length).toBe(1)
         const request = fetchMock.mock.calls[0][0] as Request
         expect(request.url).toEqual(
